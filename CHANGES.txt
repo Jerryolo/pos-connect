@@ -1,0 +1,27 @@
+PoS Connect 0.1.2 (public plugin tree, not published)
+
+Versus public 0.1.1 proposal:
+
+- Version bumped to 0.1.2 in pyproject.toml, pos_connect/__init__.py,
+  README.md, README.pl.md and NOTICE.
+- Added examples/: 01_pos_guard, 02_gate_client, 03_langchain, 04_crewai,
+  05_openai_agents, 06_mcp_proxy, 07_testgate_local. Each header states that
+  a paid Proof-of-Silence gate from neonai.shop is needed for real proof.
+  07 is labelled as a test stub, not a PoS gate. READMEs (EN+PL) link them.
+- Wheel packages only pos_connect (tests and examples excluded). Optional
+  extras langchain / crewai / openai-agents unchanged. MANIFEST.in lists
+  docs, tests and examples for the source tree / sdist.
+- Python library code is unchanged from 0.1.1 aside from __version__.
+
+Earlier 0.1.1 public-proposal changes versus the uploaded Standard 0.1.1 ZIP:
+
+- LICENSE.md (Standard/Commercial proprietary, no public redistribution)
+  replaced by official Apache License 2.0 in LICENSE, copyright 2026 Jerzy Skiba.
+- Added NOTICE: plugin-only Apache-2.0; engine/gate stay separate; testgate warning.
+- pyproject.toml: license = "Apache-2.0" (SPDX string + license-files).
+- README.md and README.pl.md: verbatim audit sentence; plugin is not a gate
+  and needs a paid gate from neonai.shop; shop edition terms removed;
+  unverifiable e2e claim and "EU AI Act requirements" sentence removed.
+- PROOF_OF_WORK.txt: dropped "VERIFIED 17/17, see private shim package".
+- tests/test_adapters.py: pytest.importorskip so missing extras skip, not fail.
+- CONTRACT.md: removed an empty code fence (cosmetic).

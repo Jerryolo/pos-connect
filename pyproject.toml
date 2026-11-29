@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pos-connect"
+version = "0.1.2"
+description = "Client plugin that puts an AI agent tool behind a Proof-of-Silence gate (fail-closed)."
+authors = [{ name = "Jerzy Skiba", email = "sales@neonai.shop" }]
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = []   # core and MCP proxy: standard library only
+
+[project.optional-dependencies]
+langchain = ["langchain-core>=0.3"]
+crewai = ["crewai>=0.80"]
+openai-agents = ["openai-agents>=0.1"]
+dev = ["pytest"]
+
+[project.scripts]
+pos-mcp-proxy = "pos_connect.mcp_proxy:main"
+
+[tool.setuptools.packages.find]
+include = ["pos_connect*"]
+exclude = ["tests*", "examples*"]

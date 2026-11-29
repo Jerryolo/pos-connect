@@ -1,0 +1,9 @@
+Unit and local contract tests live in tests/.
+Run: pip install -e ".[dev]" && pytest
+Core and MCP tests use only the standard library, pytest, and a local
+test stub on 127.0.0.1 (pos_connect/testgate.py). That stub is not
+Proof-of-Silence and signs nothing.
+Adapter tests are skipped unless the optional extras are installed.
+An end-to-end run against a real Proof-of-Silence gate is not included
+in this public package and is not claimed here as independently checkable
+proof.

@@ -1,0 +1,17 @@
+PoS Connect 0.1.2
+Copyright 2026 Jerzy Skiba
+
+This repository is the PoS Connect client plugin only. It is licensed under
+the Apache License, Version 2.0 (see LICENSE).
+
+This plugin is not the Proof-of-Silence engine or gate. The engine, the
+gate, and any adapter in front of a gate stay separate and are not covered
+by this Apache-2.0 grant. A working Proof-of-Silence gate licence is sold
+separately at neonai.shop.
+
+"Proof-of-Silence", "PoS Connect" and the PoS mark are trademarks used by
+Jerzy Skiba. This licence does not grant trademark rights beyond the
+reasonable use described in Apache-2.0 section 6.
+
+pos_connect/testgate.py is a local test stub. It is not Proof-of-Silence
+and signs nothing. Do not use it as a production gate.
