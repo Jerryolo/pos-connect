@@ -1,4 +1,4 @@
-# PoS Connect 0.1.8
+# PoS Connect 0.1.9
 
 <!-- mcp-name: io.github.Jerryolo/pos-connect -->
 
@@ -17,7 +17,7 @@ This software was adversarially tested by the author and QA-tested by other AI m
 ## Pierwsze uruchomienie: jedna decyzja w minutę (bez bramki)
 
 ```bash
-pip install pos-connect==0.1.8
+pip install pos-connect==0.1.9
 pos-connect-demo                      # albo: python -m pos_connect.demo
 pos-connect-demo --copy-examples ./pos_examples   # przykłady są w paczce
 ```
@@ -53,7 +53,7 @@ Przykłady bez `POS_GATE_URL` używają tej samej bramki demo i wypisują to w b
 - `pos_connect.testgate` jest TYLKO DO TESTÓW: wymaga `POS_CONNECT_ALLOW_TESTGATE=1`, publiczny klucz testowy, ważność 60 s, brak ochrony przed powtórzeniem.
 - Nie chroni: bezpośrednich wywołań nieopakowanych funkcji, narzędzi bez owinięcia, przejętego hosta, samej bramki.
 
-Zgodność: PoS Connect 0.1.8 (kod 0.1.7rc3 + poprawki pierwszego uruchomienia) ↔ kontrakt `pos-connect/1` ↔ silnik PoS 1.1.2. Brak pola `contract` jest domyślnie akceptowany (odpowiedź silnika 1.1.2 go nie zawiera – celowy wyjątek zgodności wstecznej; tryb strict odrzuca).
+Zgodność: PoS Connect 0.1.9 (kod 0.1.8 + sprawdzanie limitu kwoty i echa żądania po stronie klienta) — poprzednio 0.1.8 (kod 0.1.7rc3 + poprawki pierwszego uruchomienia) ↔ kontrakt `pos-connect/1` ↔ silnik PoS 1.1.2. Brak pola `contract` jest domyślnie akceptowany (odpowiedź silnika 1.1.2 go nie zawiera – celowy wyjątek zgodności wstecznej; tryb strict odrzuca).
 Prawdziwa bramka: hostujesz ją sam (silnik PoS 1.1.2, licencja Standard lub Commercial z neonai.shop, płatność jednorazowa, bez usługi hostowanej); weryfikator offline jest w pakiecie licencjonowanego silnika – bez licencji nie zweryfikujesz zapisów offline. Na produkcji, jeśli bramka wysyła `contract`, użyj `strict_contract=True` (lub `POS_CONNECT_STRICT_CONTRACT=1`).
 Samo użycie wtyczki nie oznacza spełnienia żadnych przepisów.
 

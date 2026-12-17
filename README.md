@@ -1,4 +1,4 @@
-# PoS Connect 0.1.8
+# PoS Connect 0.1.9
 
 <!-- mcp-name: io.github.Jerryolo/pos-connect -->
 
@@ -174,7 +174,7 @@ Availability trade-off: when the gate is down, guarded actions stop. This is int
 
 ```bash
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install pos-connect==0.1.8
+pip install pos-connect==0.1.9
 pos-connect-demo                    # or: python -m pos_connect.demo
 ```
 
@@ -203,7 +203,7 @@ It refuses to start unless you set `POS_CONNECT_ALLOW_TESTGATE=1`.
 
 ```bash
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install pos-connect==0.1.8
+pip install pos-connect==0.1.9
 export POS_CONNECT_ALLOW_TESTGATE=1               # PowerShell: $env:POS_CONNECT_ALLOW_TESTGATE="1"
 python quickstart.py
 ```
@@ -275,6 +275,11 @@ audit and reproduced against engine 1.1.2 r2 through a local test harness). They
   answer to include `grant_limits` (the limits of the grant it used) and each named argument to
   equal its limit exactly; without that field the answer is `REJECT GATE_EXACT_BINDING_UNVERIFIABLE`.
   Whenever a gate sends `grant_limits`, the client also cross-checks types (`GATE_GRANT_TYPE_MISMATCH`).
+  Since 0.1.9 the client also checks the size of a numeric cap itself: the argument must be a
+  finite number in `0..cap`, otherwise `REJECT` (`GATE_GRANT_CAP_EXCEEDED` / `GATE_GRANT_TYPE_MISMATCH`).
+  If an `ACT_NOW` echoes `action`, `origin`, `agent`, `amount` or `params`, the echo must match this
+  request exactly, otherwise `REJECT` (`GATE_ECHO_MISMATCH`). A `grant` object in the answer is checked
+  like `grant_limits`.
   Engine 1.1.2 itself does not send `grant_limits`; your gate interface has to add it.
 - **List-valued arguments.** `engine_profile="pos-1.1.2"` (or `POS_CONNECT_ENGINE_PROFILE=pos-1.1.2`)
   refuses a top-level list argument locally with `PARAMS_LIST_UNSUPPORTED_BY_ENGINE` instead of a
@@ -448,7 +453,8 @@ Never point production tools at it.
 
 | PoS Connect | Contract | Proof-of-Silence engine | Status |
 |---|---|---|---|
-| 0.1.8 | `pos-connect/1` | 1.1.2 | release; 0.1.7rc3 code plus first-run fixes (examples in the wheel, built-in demo gate, demo-aware block messages); not re-tested against the engine |
+| 0.1.9 | `pos-connect/1` | 1.1.2 | release; 0.1.8 plus client-side numeric cap check and request-echo check on `ACT_NOW`; examples 01–05 refuse a bad/empty `POS_GATE_URL` without a traceback |
+| 0.1.8 | `pos-connect/1` | 1.1.2 | previous release; 0.1.7rc3 code plus first-run fixes (examples in the wheel, built-in demo gate, demo-aware block messages); not re-tested against the engine |
 | 0.1.7rc3 | `pos-connect/1` | 1.1.2 (behind a `pos-connect/1` gate interface; the engine has no HTTP interface of its own) | release candidate; tested against engine 1.1.2 r2 through a local test harness, not a production interface; plus the bundled test gate and contract tests |
 | 0.1.7rc2 | `pos-connect/1` | 1.1.2 | frozen; superseded by 0.1.7rc3 (H04-R / H03-R fixes) |
 | 0.1.7rc1 | `pos-connect/1` | 1.1.2 | frozen; superseded by 0.1.7rc2 (H02-R fixes) |
@@ -466,6 +472,8 @@ What happens on a mismatch (0.1.7rc3 and 0.1.8):
 | `test_only` present but not a JSON boolean (`null`, `"false"`, `0`) | **REJECT** (`GATE_TEST_ONLY_INVALID`) |
 | a duplicate key anywhere in the answer | **REJECT** (`GATE_RESPONSE_DUPLICATE_KEY`) |
 | `grant_limits` present but not an object, or inconsistent with the arguments | **REJECT** (`GATE_GRANT_LIMITS_INVALID` / `GATE_GRANT_TYPE_MISMATCH`) |
+| 0.1.9: numeric `grant_limits` cap, argument above the cap, below 0, NaN/inf or not a number | **REJECT** (`GATE_GRANT_CAP_EXCEEDED` / `GATE_GRANT_TYPE_MISMATCH`) |
+| 0.1.9: `ACT_NOW` echoes `action` / `origin` / `agent` / `amount` / `params` differently from the request | **REJECT** (`GATE_ECHO_MISMATCH`) |
 
 It never just logs a warning and continues.
 

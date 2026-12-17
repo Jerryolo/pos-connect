@@ -3,7 +3,7 @@
   "name": "io.github.Jerryolo/pos-connect",
   "title": "PoS Connect",
   "description": "MCP stdio proxy: every tools/call passes a Proof-of-Silence gate first (fail-closed).",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "repository": {
     "url": "https://github.com/Jerryolo/pos-connect",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "pypi",
       "identifier": "pos-connect",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "transport": {
         "type": "stdio"
       }

@@ -302,4 +302,4 @@ def test_readme_compat_claims():
     assert "tested against engine 1.1.2 r2 through a local test harness, not a production interface" in r
     assert "native HTTP" not in r.replace("no native HTTP", "")
     assert "grants must cover every argument" in r.lower()
-    assert pos_connect.__version__ == "0.1.8"
+    assert pos_connect.__version__ == "0.1.9"

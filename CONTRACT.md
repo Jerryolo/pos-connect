@@ -97,3 +97,10 @@ REQUIRE it. Engine 1.1.2 does not send it; a gate interface in front of the engi
 Argument names `signature`, `record_hash`, `cosignatures` (any depth) are refused by the client
 (`PARAMS_RESERVED_KEY`). The MCP proxy requires `"jsonrpc": "2.0"` on `tools/call` and reserves
 `_mcp_meta` in `arguments` always; evidence is only ever caller-supplied (label `caller-supplied`).
+
+0.1.9 (client side): when `grant_limits` gives a number, it is a cap and the client requires the
+argument to be a finite number in `0..cap` (same range as the grant semantics); otherwise `REJECT`
+(`GATE_GRANT_CAP_EXCEEDED`, or `GATE_GRANT_TYPE_MISMATCH` for a non-number). A `grant` object in an
+`ACT_NOW` answer is checked the same way (its `limits`, or the object itself). If an `ACT_NOW` answer
+echoes `action`, `origin`, `agent`, `amount` or `params`, each must equal this request exactly,
+otherwise `REJECT` (`GATE_ECHO_MISMATCH`); absent echo fields are not required.

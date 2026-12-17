@@ -257,3 +257,20 @@ After RED round 1 (local): example_client never falls back to the demo when POS_
   (operator / user / model); "Attachment", " attachment", "web" etc. -> REJECT.
 Unchanged: all 0.1.7rc3 security behaviour (F1-F3 fixes from 0.1.6, H01-R..H04-R), fail-closed.
 Final 0.1.8 (17.12.2026): version bumped from the local candidate 0.1.8rc1; no code change.
+
+PoS Connect 0.1.9 (17.12.2026) - client-side amount cap and request echo check
+
+- grant_limits: a numeric limit is a cap; the client now checks the size itself. The argument
+  must be a finite number in 0..cap; above the cap -> REJECT GATE_GRANT_CAP_EXCEEDED; bool,
+  string, NaN/inf, negative value or unusable cap -> REJECT GATE_GRANT_TYPE_MISMATCH.
+  Before 0.1.9 only the type was checked and the size was left to the gate, so a gate that
+  answered ACT_NOW with grant_limits {"amount": 100} let amount 150 through.
+- An ACT_NOW answer that carries a "grant" object: its "limits" (or the object itself) are
+  checked like grant_limits.
+- An ACT_NOW answer that echoes "action", "origin", "agent", "amount" or "params" must echo
+  exactly this request; any difference -> REJECT GATE_ECHO_MISMATCH. Absent fields are not
+  required, so gates that do not send them (including answers without grant_limits) behave as
+  in 0.1.8.
+- Examples 01-05: an empty or invalid POS_GATE_URL ends with a one-line refusal and exit 1
+  instead of a ValueError traceback. Still refuses; never falls back to the demo gate.
+- Version 0.1.9 in pos_connect/__init__.py, server.json, README.md, README.pl.md.

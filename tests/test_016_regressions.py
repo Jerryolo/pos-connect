@@ -316,7 +316,7 @@ def test_mismatch_blocks_guarded_tool(gate_factory):
 
 # ---------------- version: single source ----------------
 def test_version_single_source():
-    assert pos_connect.__version__ == "0.1.8"
+    assert pos_connect.__version__ == "0.1.9"
     sj = ROOT / "server.json"
     if sj.exists():
         data = json.loads(sj.read_text())

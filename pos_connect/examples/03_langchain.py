@@ -12,7 +12,10 @@ except ImportError:
 from pos_connect.adapters.langchain import guard_tools
 from pos_connect.demo import example_client
 
-client, demo = example_client("sales-agent", approve=[("send_email", {"to": "ada@example.com"})])
+try:
+    client, demo = example_client("sales-agent", approve=[("send_email", {"to": "ada@example.com"})])
+except ValueError as exc:  # 0.1.9: bad/empty POS_GATE_URL -> short refusal, no traceback (still refuses)
+    sys.exit(f"PoS Connect example refused (fail-closed, nothing executed): {exc}")
 
 @tool
 def send_email(to: str) -> str:

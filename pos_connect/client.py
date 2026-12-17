@@ -194,14 +194,33 @@ def strict_equal(a: Any, b: Any) -> bool:
     return a == b
 
 
+def _finite_number(x: Any) -> bool:
+    """int, or float that is not NaN/inf (bool is never a number here)."""
+    return type(x) is int or (type(x) is float and math.isfinite(x))
+
+
 def _limit_consistent(limit: Any, value: Any) -> bool:
     """Client-side cross-check of a value against an echoed grant limit (engine 1.1.2 semantics:
-    number = cap, list = allowed set, anything else = equality), with strict types."""
+    number = cap (0..cap, checked by the client since 0.1.9), list = allowed set, anything
+    else = equality), with strict types."""
     if type(limit) in (int, float):
-        return type(value) in (int, float)          # cap: the engine checks the size; bool refused
+        # 0.1.9: the client checks the cap itself (defence in depth against a gate that answers
+        # ACT_NOW above its own limit). Same range as the documented grant semantics: 0..cap.
+        if not _finite_number(limit) or limit < 0:
+            return False                            # unusable cap -> fail closed
+        if not _finite_number(value):
+            return False                            # bool, str, NaN, inf -> fail closed
+        return 0 <= value <= limit
     if type(limit) is list:
         return any(strict_equal(m, value) for m in limit)
     return strict_equal(limit, value)
+
+
+def _cap_exceeded(limit: Any, value: Any) -> bool:
+    """0.1.9: True when both are finite numbers, the cap is usable and the value is a finite
+    number outside 0..cap (reported as GATE_GRANT_CAP_EXCEEDED instead of a type mismatch)."""
+    return (type(limit) in (int, float) and _finite_number(limit) and limit >= 0
+            and _finite_number(value) and not 0 <= value <= limit)
 
 
 def _reserved_walk(value: Any, path: str = "$") -> None:
@@ -711,6 +730,10 @@ class GateClient:
             return self._local(req, "GATE_ALLOW_WITHOUT_RECORD")
         if verdict == ALLOW:
             code = self._check_grant_echo(req, data.get("grant_limits"))
+            if code is None and "grant" in data:
+                code = self._check_grant_object(req, data["grant"])
+            if code is None:
+                code = self._check_request_echo(req, data)
             if code:
                 return self._local(req, code)
         return Decision(request_id=req["request_id"], action=req["action"], verdict=verdict,
@@ -729,10 +752,37 @@ class GateClient:
             return "GATE_GRANT_LIMITS_INVALID"
         for k, lim in limits.items():
             if k in params and not _limit_consistent(lim, params[k]):
+                if _cap_exceeded(lim, params[k]):
+                    return "GATE_GRANT_CAP_EXCEEDED"
                 return "GATE_GRANT_TYPE_MISMATCH"
         for k in (spec.exact if spec is not None else ()):
             if k not in limits or k not in params or not strict_equal(limits[k], params[k]):
                 return "GATE_EXACT_BINDING_FAILED"
+        return None
+
+    def _check_grant_object(self, req: dict, grant: Any) -> str | None:
+        """0.1.9: if an ACT_NOW carries a "grant" object, its "limits" (or the grant object itself
+        when it has no "limits") are checked exactly like "grant_limits"."""
+        if type(grant) is not dict:
+            return "GATE_GRANT_LIMITS_INVALID"
+        limits = grant["limits"] if "limits" in grant else grant
+        if type(limits) is not dict:
+            return "GATE_GRANT_LIMITS_INVALID"
+        return self._check_grant_echo(req, limits)
+
+    def _check_request_echo(self, req: dict, data: dict) -> str | None:
+        """0.1.9: an ACT_NOW that echoes request fields ("action", "origin", "agent", "amount" or a
+        "params" object) must echo exactly this request; any difference -> REJECT. Fields that are
+        absent are not required (older gates do not send them)."""
+        for k in ("action", "origin", "agent"):
+            if k in data and not strict_equal(data[k], req[k]):
+                return "GATE_ECHO_MISMATCH"
+        params = req["params"]
+        if "amount" in data and ("amount" not in params or not strict_equal(data["amount"], params["amount"])):
+            return "GATE_ECHO_MISMATCH"
+        if "params" in data:
+            if type(data["params"]) is not dict or not strict_equal(data["params"], params):
+                return "GATE_ECHO_MISMATCH"
         return None
 
     def record_event(self, d: "Decision", state: str, detail: str | None = None) -> None:
