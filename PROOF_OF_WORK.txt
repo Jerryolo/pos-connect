@@ -1,6 +1,6 @@
 Unit and local contract tests live in tests/.
 Run: pip install -e ".[dev]" && pytest
-Core and MCP tests use only the standard library, pytest, and a local
+Core and MCP tests use only the standard library, pytest, and a TEST ONLY local
 test stub on 127.0.0.1 (pos_connect/testgate.py). That stub is not
 Proof-of-Silence and signs nothing.
 Adapter tests are skipped unless the optional extras are installed.

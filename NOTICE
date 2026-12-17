@@ -1,4 +1,4 @@
-PoS Connect 0.1.2
+PoS Connect 0.1.6
 Copyright 2026 Jerzy Skiba
 
 This repository is the PoS Connect client plugin only. It is licensed under
@@ -13,5 +13,5 @@ separately at neonai.shop.
 Jerzy Skiba. This licence does not grant trademark rights beyond the
 reasonable use described in Apache-2.0 section 6.
 
-pos_connect/testgate.py is a local test stub. It is not Proof-of-Silence
+pos_connect/testgate.py is a TEST ONLY local stub. It is not Proof-of-Silence
 and signs nothing. Do not use it as a production gate.

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Jerryolo/pos-connect",
+  "title": "PoS Connect",
+  "description": "MCP stdio proxy: every tools/call passes a Proof-of-Silence gate first (fail-closed).",
+  "version": "0.1.8",
+  "repository": {
+    "url": "https://github.com/Jerryolo/pos-connect",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "pos-connect",
+      "version": "0.1.8",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

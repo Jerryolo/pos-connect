@@ -4,13 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pos-connect"
-version = "0.1.2"
-description = "Client plugin that puts an AI agent tool behind a Proof-of-Silence gate (fail-closed)."
+dynamic = ["version"]
+description = "PoS Connect (PoS = Proof-of-Silence): AI agent tools and MCP tool calls run only when a Proof-of-Silence gate answers ACT_NOW. Fail-closed."
 authors = [{ name = "Jerzy Skiba", email = "sales@neonai.shop" }]
+readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 dependencies = []   # core and MCP proxy: standard library only
+
+[project.urls]
+Homepage = "https://neonai.shop"
+Source = "https://github.com/Jerryolo/pos-connect"
+Issues = "https://github.com/Jerryolo/pos-connect/issues"
 
 [project.optional-dependencies]
 langchain = ["langchain-core>=0.3"]
@@ -19,8 +25,16 @@ openai-agents = ["openai-agents>=0.1"]
 dev = ["pytest"]
 
 [project.scripts]
-pos-mcp-proxy = "pos_connect.mcp_proxy:main"
+pos-connect = "pos_connect.mcp_proxy:main"
+pos-connect-demo = "pos_connect.demo:main"   # 0.1.8: one-decision demo (demo gate, not Proof-of-Silence)
+pos-mcp-proxy = "pos_connect.mcp_proxy:main"   # deprecated alias, kept in 0.1.x, planned removal in 0.2.0
+
+[tool.setuptools.dynamic]
+version = { attr = "pos_connect.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["pos_connect*"]
 exclude = ["tests*", "examples*"]
+
+[tool.setuptools.package-data]
+pos_connect = ["examples/*.py"]   # 0.1.8: examples ship inside the wheel

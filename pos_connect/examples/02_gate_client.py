@@ -1,13 +1,12 @@
-# Needs a paid Proof-of-Silence gate from neonai.shop for real proof.
-# This plugin alone is not a PoS gate and signs nothing.
-# Example: call GateClient directly and handle fail-closed decisions.
+# PoS Connect example: call GateClient directly and see FAIL-CLOSED.
+# Without POS_GATE_URL this deliberately uses an unreachable local port (127.0.0.1:1, not a gate)
+# to show that an unreachable gate blocks the action. Expected: verdict REJECT, local True.
+# To see an allowed decision locally run: pos-connect-demo   (demo gate, not Proof-of-Silence)
 import os
 
 from pos_connect import GateClient, PoSBlocked
 
 url = os.environ.get("POS_GATE_URL", "http://127.0.0.1:1")
-# If POS_GATE_URL is unset, this uses an unreachable local port to show fail-closed.
-# That port is not a Proof-of-Silence gate.
 client = GateClient(url, agent="sales-agent", timeout=2)
 
 decision = client.decide("send_email", {"to": "ada@example.com"})
@@ -17,4 +16,4 @@ try:
     client.require("send_email", {"to": "ada@example.com"})
     print("gate allowed the action")
 except PoSBlocked as exc:
-    print("blocked (fail-closed):", exc)
+    print("blocked (fail-closed, expected without a gate):", exc)

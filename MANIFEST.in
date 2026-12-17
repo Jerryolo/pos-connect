@@ -1,5 +1,4 @@
-include LICENSE NOTICE README.md README.pl.md CONTRACT.md PROOF_OF_WORK.txt CHANGES.txt pyproject.toml
+include LICENSE NOTICE README.md README.pl.md CONTRACT.md PROOF_OF_WORK.txt CHANGES.txt pyproject.toml server.json
 recursive-include pos_connect *
 recursive-include tests *
-recursive-include examples *
 global-exclude __pycache__ *.py[cod] .pytest_cache

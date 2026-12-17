@@ -13,7 +13,7 @@ def test_allow(client):
 
 def test_wait_without_grant(client):
     d = client.decide("send_email", {"to": "x@example.com"})
-    assert not d.allowed and d.verdict == "WAIT" and not d.local
+    assert not d.allowed and d.verdict == "REJECT" and not d.local
 
 
 def test_reject_attachment_origin(client):
@@ -63,7 +63,7 @@ def test_receipts_written(client, tmp_path):
     client.decide("read_file", {"path": "a"})
     client.decide("send_email", {})
     lines = [json.loads(x) for x in (tmp_path / "receipts.jsonl").read_text().splitlines()]
-    assert [l["verdict"] for l in lines] == ["ACT_NOW", "WAIT"]
+    assert [l["verdict"] for l in lines] == ["ACT_NOW", "REJECT"]
 
 
 def test_require_raises(client):
@@ -97,7 +97,7 @@ def test_guard_async_and_message_mode(client):
         calls.append(amount)
 
     out = asyncio.run(pay(100))
-    assert calls == [] and out.startswith("BLOCKED by Proof-of-Silence")
+    assert calls == [] and out.startswith("BLOCKED by PoS Connect - answer from a TEST/DEMO gate, not Proof-of-Silence")
 
 
 def test_blocked_message_strips_control_chars(gate_factory):
@@ -106,12 +106,21 @@ def test_blocked_message_strips_control_chars(gate_factory):
     assert "‮" not in m and "​" not in m and "\n" not in m
 
 
-def test_non_json_params_and_unicode_hash_consistency(client):
+def test_non_json_params_and_unicode_hash_consistency(client, gate_factory):
+    # 0.1.7rc1 (H01-R R01): non-JSON types are refused by default (strict_types=True);
+    # the 0.1.5 behaviour (default=str) is only available with strict_types=False.
     import datetime
+    import warnings
     from pos_connect import params_hash
-    d = client.decide("read_file", {"when": datetime.date(2026, 11, 27), "obj": object(),
-                                    "name": "Café"})  # decomposed é -> NFC
-    assert d.allowed  # gate echoed the same params_hash -> sent == hashed
+    name = "Cafe\u0301"  # decomposed e + combining acute -> NFC
+    params = {"when": datetime.date(2026, 11, 27), "obj": object(), "name": name}
+    d = client.decide("read_file", params)
+    assert not d.allowed and d.local and d.reasons == ("PARAMS_TYPE_NOT_ALLOWED",)
+    assert client.decide("read_file", {"name": name}).allowed  # NFC: sent == hashed
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        legacy = GateClient(gate_factory(), strict_types=False, timeout=3)
+    assert legacy.decide("read_file", params).allowed  # legacy: gate echoed the same params_hash
 
 
 def test_evidence_normalised():

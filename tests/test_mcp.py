@@ -30,7 +30,8 @@ def test_proxy_bypass_attempts(client):
         assert fwd is None, m
     # duplicate keys: one parser sees tools/list, another tools/call
     dup = '{"jsonrpc":"2.0","id":5,"method":"tools/call","method":"tools/list","params":{"name":"send_email"}}'
-    assert p.handle(dup) == (None, [])
+    _f, _l = p.handle(dup)  # 0.1.7rc2 (H02-R06): refused with a JSON-RPC parse error
+    assert _f is None and _l[0]["error"]["code"] == -32700
     # batch containing a tool call
     batch = "[" + call(6, "read_file") + "," + call(7, "send_email") + "]"
     fwd, local = p.handle(batch)
@@ -39,7 +40,8 @@ def test_proxy_bypass_attempts(client):
     assert p.handle(json.dumps({"jsonrpc": "2.0", "method": "tools/call",
                                 "params": {"name": "send_email"}})) == (None, [])
     # garbage dropped
-    assert p.handle("not json") == (None, [])
+    _f, _l = p.handle("not json")  # 0.1.7rc2 (H02-R06): refused with a JSON-RPC parse error
+    assert _f is None and _l[0]["error"]["code"] == -32700
 
 
 FAKE_SERVER = textwrap.dedent('''

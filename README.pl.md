@@ -1,95 +1,60 @@
-# PoS Connect 0.1.2 — jedna wtyczka dla każdego agenta
+# PoS Connect 0.1.8
 
-**Jerzy Skiba · neonai.shop** · Proof-of-Silence™
+<!-- mcp-name: io.github.Jerryolo/pos-connect -->
 
-PoS Connect to wtyczka-klient, która stawia narzędzie agenta AI za bramką
-Proof-of-Silence. Jeden rdzeń, cienkie adaptery:
+**PoS Connect to wtyczka kliencka, która pyta bramkę Proof-of-Silence, zanim narzędzie się wykona; bramka (prywatny silnik) prowadzi podpisany, łańcuchowany hashami zapis każdej decyzji.**
+PoS oznacza **Proof-of-Silence** (nie „Point of Sale”). Sama wtyczka niczego nie podpisuje ani nie weryfikuje podpisów; tylko pyta bramkę i egzekwuje odpowiedź.
+Narzędzie (płatność, e-mail, zmiana w systemie) owinięte PoS Connect działa tylko przy werdykcie `ACT_NOW`; każda inna odpowiedź, błąd lub przekroczenie czasu je blokuje.
 
-| Gdzie działa agent | Jak podłączyć |
-|---|---|
-| Dowolna funkcja Python | `@pos_guard(client, "send_email")` |
-| LangChain | `pos_connect.adapters.langchain.guard_tools(tools, client)` |
-| CrewAI | `pos_connect.adapters.crewai.guard_tools(tools, client)` |
-| OpenAI Agents SDK | `pos_connect.adapters.openai_agents.guard_tools(tools, client)` |
-| Każdy klient MCP (Claude, Cursor, …) | `pos-mcp-proxy --gate URL -- <komenda serwera MCP>` |
+> AI proposes. Humans approve. No Proof, No Action.
 
-Wtyczka rozmawia z bramką wyłącznie przez HTTP (`CONTRACT.md`). **Silnika nie
-ma w tym repozytorium.** Sama wtyczka nie jest bramką Proof-of-Silence,
-niczego nie podpisuje i sama z siebie nie daje zgody na działanie. Żeby
-mieć podpisany rekord decyzji, potrzebna jest płatna bramka Proof-of-Silence
-z [neonai.shop](https://neonai.shop). Narzędzia owinięte wtyczką przy braku
-bramki kończą się blokadą (fail-closed). `testgate.py` to tylko lokalna
-atrapa do testów — to nie jest Proof-of-Silence i nie wolno jej używać jako
-bramki produkcyjnej.
+Produkt: **PoS Connect**; pakiet i polecenie: **`pos-connect`** (`pip install pos-connect`, `import pos_connect`).
+Pełna dokumentacja (wersja wiążąca): `README.md` (angielski). Autor: Jerzy Skiba · neonai.shop.
 
 This software was adversarially tested by the author and QA-tested by other AI models; no independent professional security audit yet.
+(Oprogramowanie testowane przez autora i sprawdzane przez inne modele AI; bez niezależnego, profesjonalnego audytu bezpieczeństwa.)
 
-Licencja tej wtyczki: Apache License 2.0 (zob. `LICENSE` i `NOTICE`).
-Silnik i bramka Proof-of-Silence nie wchodzą w skład tego repozytorium
-i nie są objęte Apache-2.0.
+## Pierwsze uruchomienie: jedna decyzja w minutę (bez bramki)
 
-## Szybki start
-
-```python
-from pos_connect import GateClient, evidence_hash, pos_guard
-
-client = GateClient("https://gate.example.com", agent="sales-agent")  # token: zmienna POS_GATE_TOKEN
-
-@pos_guard(client, "send_email", evidence=lambda p: [evidence_hash(ticket_text)])
-def send_email(to: str, body: str): ...
+```bash
+pip install pos-connect==0.1.8
+pos-connect-demo                      # albo: python -m pos_connect.demo
+pos-connect-demo --copy-examples ./pos_examples   # przykłady są w paczce
 ```
 
-Tylko `ACT_NOW` uruchamia narzędzie. `WAIT`, `SILENCE`, `REJECT`, przekroczony czas, błędy
-i każda zniekształcona lub niezgodna odpowiedź bramki blokują je (fail-closed). Adaptery
-zwracają modelowi krótki komunikat „BLOCKED” zamiast wykonać narzędzie.
+`pos-connect-demo` uruchamia na kilka sekund **bramkę demo, nie Proof-of-Silence** (127.0.0.1) i pokazuje
+jedną akcję `send_email`: `WAIT` (brak zgody człowieka), `ACT_NOW` (zgoda, narzędzie działa raz),
+`REJECT` przy powtórce, `WAIT` przy podmianie adresata, `REJECT` dla polecenia z załącznika, `SILENCE`
+po decyzji człowieka „nie działaj”. Zwykły klient odrzuca odpowiedzi demo (`GATE_IS_TEST_ONLY`).
+Reguły demo są uproszczone, to nie reguły silnika; nic nie jest podpisane ani udowodnione.
+Przykłady bez `POS_GATE_URL` używają tej samej bramki demo i wypisują to w banerze.
 
-MCP (np. konfiguracja Claude Desktop):
+## Najważniejsze
 
-```json
-{ "command": "pos-mcp-proxy",
-  "args": ["--gate", "https://gate.example.com", "--agent", "desktop", "--", "npx", "twoj-serwer-mcp"] }
-```
+- Jeden wspólny rdzeń; każdy adapter (LangChain, CrewAI, OpenAI Agents SDK, MCP) to cienka nakładka na niego.
+- Silnik Proof-of-Silence nie jest częścią pakietu i nie jest open source. Podpisane zapisy decyzji daje licencjonowana bramka z neonai.shop.
+- Werdykty: `ACT_NOW` (wykonaj), `WAIT` (brak zgody człowieka lub dowodu – nowe żądanie może przejść po ich dostarczeniu), `SILENCE` (zapisana decyzja „nie działać”: agent porzuca żądanie, nie ponawia i nie eskaluje), `REJECT` (odmowa). Tylko `ACT_NOW` uruchamia narzędzie. Kiedy bramka zwraca SILENCE, określa polityka bramki, nie kontrakt `pos-connect/1`.
+- **Znane ograniczenia 0.1.8 (jak 0.1.7rc3):** proxy MCP nigdy nie tworzy dowodów (bez `--evidence-file` wywołania MCP z prawdziwą bramką kończą się `WAIT`; dowody podane przez wywołującego mają etykietę `caller-supplied`); silnik 1.1.2 nie ma własnego interfejsu HTTP – przetestowano z silnikiem 1.1.2 r2 przez lokalny harness testowy, nie interfejs produkcyjny; silnik porównuje limity grantu równością Pythona (`True == 1`) i traktuje listę w grancie jako zbiór dozwolonych wartości – stąd `ActionSpec` (ścisłe typy, `exact=`), `engine_profile="pos-1.1.2"` i zastrzeżone nazwy `signature`/`record_hash`/`cosignatures`; granty muszą obejmować wszystkie argumenty; brak grantu = `REJECT`; receiver metody wiązany tylko typem, nie stanem.
+- Bramka nie odpowiada / przekroczenie czasu (domyślnie 10 s) → lokalny `REJECT` (`GATE_UNREACHABLE`), narzędzie się nie wykonuje, agent dostaje komunikat „BLOCKED by Proof-of-Silence…” z poleceniem: nie ponawiaj automatycznie, czekaj na człowieka.
+- Ponawianie: `WAIT` → tylko po dostarczeniu brakującej zgody lub dowodu; `SILENCE` i `REJECT` → bez ponawiania.
+- `origin` ustawia programista (`origin=`, `--origin`); wtyczka go nie wykrywa; domyślnie `"model"`.
+- `evidence_hash` (`from pos_connect import evidence_hash`) zwraca `"sha256:"` + SHA-256 treści (tekst kodowany w UTF-8); wysyłany jest tylko skrót.
+- Proxy MCP działa dziś od końca do końca tylko z bramką testową; z prawdziwą bramką kończy się `WAIT` (brak dowodów).
+- Wartości kluczy-sekretów (`password`, `token`, `api_key`, … – dopasowanie całych segmentów nazwy) nie opuszczają procesu; wysyłany jest skrót `[REDACTED:sha256:…]` lub z kluczem lokalnym `[REDACTED:hmac-sha256:…]`. `max_tokens`, `session_id` przechodzą normalnie. **Na produkcji ustaw `POS_CONNECT_REDACT_KEY`; domyślny zwykły hash jest tylko do testów i sekretów o wysokiej entropii; redakcja to nie szyfrowanie.**
+- HTTP tylko dla 127.0.0.1, ::1 i localhost; inne adresy wymagają HTTPS (wyjątek tylko do testów: `POS_CONNECT_ALLOW_INSECURE_HTTP=1`). Przekierowania bramki nie są wykonywane (token nie wycieka).
+- Argumenty: domyślnie tylko typy JSON (None, bool, int, skończony float, str, list, tuple, dict z kluczami str), teksty i klucze w NFC; inne typy, kolizje kluczy po NFC, NaN/Infinity, błędny Unicode → blokada lokalna (`PARAMS_*`), narzędzie się nie wykonuje. Narzędzie dostaje dokładnie tę samą sprawdzoną kopię, o którą pytano bramkę.
+- Narzędzie dostaje wartość odtworzoną z kanonicznego JSON, który jest haszowany (tuple → list). Nieudana kopia zawsze blokuje.
+- Wykrywanie sekretów po nazwie klucza to heurystyka; w produkcji podaj jawny schemat. `not_secret_keys` wyłącza nadmiarowe dopasowania (np. `token_budget`).
+- Odpowiedź bramki z powtórzonym kluczem → REJECT; `test_only` musi być typu bool (`null` → REJECT).
+- URL bramki: bez danych logowania, zapytania, fragmentu i spacji; zmienne proxy ze środowiska są domyślnie ignorowane (`POS_CONNECT_USE_ENV_PROXY=1`, aby włączyć). Wszystkie flagi `POS_CONNECT_*` działają tylko przy wartości dokładnie `1`.
+- `record_hash` musi mieć postać `sha256:` + 64 małe znaki szesnastkowe. Jawny schemat sekretów: `secret_keys`, `secret_paths`; `redaction="hmac"` wymaga klucza.
+- Proxy MCP: jedno polecenie `pos-connect`. `pos-mcp-proxy` to przestarzały alias: zostaje w 0.1.x, planowane usunięcie w 0.2.0.
+- Niezgodna wersja kontraktu w odpowiedzi bramki → `REJECT`, nigdy samo ostrzeżenie.
+- `pos_connect.testgate` jest TYLKO DO TESTÓW: wymaga `POS_CONNECT_ALLOW_TESTGATE=1`, publiczny klucz testowy, ważność 60 s, brak ochrony przed powtórzeniem.
+- Nie chroni: bezpośrednich wywołań nieopakowanych funkcji, narzędzi bez owinięcia, przejętego hosta, samej bramki.
 
-Dowody: prawdziwa bramka wymaga co najmniej jednego dowodu na każdą akcję (jako hash;
-treść zostaje u Ciebie). Bez dowodu → `WAIT EVIDENCE_MISSING`. Grant zezwala dokładnie na
-parametry, które wymienia.
+Zgodność: PoS Connect 0.1.8 (kod 0.1.7rc3 + poprawki pierwszego uruchomienia) ↔ kontrakt `pos-connect/1` ↔ silnik PoS 1.1.2. Brak pola `contract` jest domyślnie akceptowany (odpowiedź silnika 1.1.2 go nie zawiera – celowy wyjątek zgodności wstecznej; tryb strict odrzuca).
+Prawdziwa bramka: hostujesz ją sam (silnik PoS 1.1.2, licencja Standard lub Commercial z neonai.shop, płatność jednorazowa, bez usługi hostowanej); weryfikator offline jest w pakiecie licencjonowanego silnika – bez licencji nie zweryfikujesz zapisów offline. Na produkcji, jeśli bramka wysyła `contract`, użyj `strict_contract=True` (lub `POS_CONNECT_STRICT_CONTRACT=1`).
+Samo użycie wtyczki nie oznacza spełnienia żadnych przepisów.
 
-## Zabezpieczenia
-
-- Klucze wyglądające na sekrety (`token`, `password`, `api_key`, …) są ukrywane na każdym poziomie zagnieżdżenia przed wysłaniem.
-- `request_id` i przeliczony `params_hash` muszą się zgadzać; zgoda bez `record_hash` jest odrzucana.
-- Wymagane HTTPS (zwykłe HTTP tylko dla localhost).
-- Proxy MCP nie przepuszcza: zduplikowanych kluczy JSON, zamaskowanych nazw metod,
-  wywołań narzędzi w paczkach (batch) ani `tools/call` jako powiadomień.
-
-## Ograniczenia (uczciwie)
-
-- Klient nie weryfikuje podpisów — rekordy bramki sprawdzasz weryfikatorem offline PoS.
-- Sekrety ukryte w zwykłym tekście (np. treść maila) nie są wykrywane.
-- `testgate.py` to tylko atrapa do testów. **To nie jest** Proof-of-Silence i niczego nie podpisuje.
-- Proxy MCP nie wysyła jeszcze dowodów, więc z prawdziwą bramką 1.1.2 wywołania kończą się `WAIT`.
-- Twoja bramka musi mówić `pos-connect/1`; jeśli obecne `/v1/gate` jest inne — dodaj cienki
-  adapter przed bramką (tego adaptera nie ma w tym repozytorium).
-
-Samo użycie tej wtyczki nie sprawia, że system spełnia jakiekolwiek prawo.
-
-
-## Przykłady
-
-Krótkie skrypty w `examples/`:
-
-- `01_pos_guard.py` — dekorator `@pos_guard`
-- `02_gate_client.py` — `GateClient` i obsługa fail-closed
-- `03_langchain.py` — adapter LangChain (`pip install "pos-connect[langchain]"`)
-- `04_crewai.py` — adapter CrewAI (`pip install "pos-connect[crewai]"`)
-- `05_openai_agents.py` — adapter OpenAI Agents SDK (`pip install "pos-connect[openai-agents]"`)
-- `06_mcp_proxy.py` — proxy MCP (`pos-mcp-proxy`)
-- `07_testgate_local.py` — lokalne demo z atrapą testową (to NIE jest bramka Proof-of-Silence)
-
-Żeby mieć podpisany rekord decyzji, potrzebna jest płatna bramka Proof-of-Silence
-z neonai.shop. Pierwsze sześć przykładów używa `POS_GATE_URL`.
-`07_testgate_local.py` działa na 127.0.0.1 bez prawdziwej bramki i jest tylko atrapą.
-
-Testy: `pip install -e ".[dev]" && pytest` uruchamia testy rdzenia i MCP
-(biblioteka standardowa plus pytest). Testy adapterów wymagają dodatków
-`langchain`, `crewai` i `openai-agents`; bez nich są pomijane.
+Licencja wtyczki: Apache License 2.0. Silnik i bramka nie są objęte tą licencją.
