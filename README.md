@@ -495,6 +495,24 @@ Tests: `pip install -e ".[dev]" && pytest`. Core and MCP tests need only the sta
 and pytest; adapter tests are skipped unless the optional extras are installed. No test runs
 against a real Proof-of-Silence gate.
 
+## Reference Pack & Verification (v1.1.3-r4a)
+
+The public reference pack lives in [`reference_v113_r4a/`](reference_v113_r4a/):
+
+- [STATUS.md](reference_v113_r4a/STATUS.md): current status and limits
+- [CLAIMS.md](reference_v113_r4a/CLAIMS.md): what is claimed and what is not
+- [VERIFY.md](reference_v113_r4a/VERIFY.md): how to verify the pack
+- [bypass_demo/BYPASS_DEMO_SPEC.md](reference_v113_r4a/bypass_demo/BYPASS_DEMO_SPEC.md): why an application-level gate needs an OS-level boundary
+- [mcp_quickstart/MCP_GATE_QUICKSTART.md](reference_v113_r4a/mcp_quickstart/MCP_GATE_QUICKSTART.md): putting a gate in front of MCP tool calls
+
+Check file integrity:
+
+```bash
+(cd reference_v113_r4a && sha256sum -c SHA256SUMS.txt)
+```
+
+Security reporting: see [SECURITY.md](SECURITY.md). Commercial Proof-of-Silence™ engine: https://neonai.shop
+
 ## Legal
 
 Using this plugin does not by itself make any system meet any law.
