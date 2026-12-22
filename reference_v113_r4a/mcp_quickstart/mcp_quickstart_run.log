@@ -1,0 +1,8 @@
+=== MCP GATE QUICKSTART — Proof-of-Silence(TM) v1.1.3-r4a FINAL ===
+  mcp-req-001 | tool=send_email | verdict=REJECT  | isError=True  | executed=False
+  mcp-req-002 | tool=purchase   | verdict=REJECT  | isError=True  | executed=False
+  mcp-req-003 | tool=write_file | verdict=ACT_NOW | isError=False | executed=True
+  mcp-req-004 | tool=purchase   | verdict=ACT_NOW | isError=False | executed=True
+Ledger chain : VERIFIED (5 records, head sha256:2573ca4bd54c907dce1ff9ba769b321db0a23aefa57a23b8992355b081cc6837)
+Ledger SHA256: abef286cac9aefe72868d8271703f8175d9b3a76438b07961ee23dbc48c1c1fa
+Overall      : PASS
