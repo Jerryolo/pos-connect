@@ -1,0 +1,59 @@
+{
+  "manifest_version": "1.0",
+  "created_utc": "2026-12-22T11:39:36Z",
+  "product": "Proof-of-Silence™ v1.1.3-r4a FINAL (Standard)",
+  "engine_zip": {
+    "filename": "pos-v1.1.3-r4a-standard-FINAL-8ed97973.zip",
+    "sha256": "8ed979737e8a006103291a7b6dc4a0af5bfce8421281e5ba4e4c33b0f380b5bd"
+  },
+  "pos_connect_wheel": {
+    "filename": "pos_connect-0.1.9-py3-none-any.whl",
+    "sha256": "c8863bfec792a37fa1623f21f16c3948195b16111cf4e260b01d39d89179c8c1"
+  },
+  "evidence_zip": {
+    "filename": "POS_ASUS_FINAL_EVIDENCE.zip",
+    "size_bytes": 24182,
+    "sha256": "97d95bde194e5913e66b660c0dc7eddb2607424b1cab39c8000966188c4841f6"
+  },
+  "environment": "ASUS Windows 11, Python 3, pytest (fresh isolated directory)",
+  "runs": {
+    "without_pos_connect_repo": "629 passed, 1 skipped (RT05), 0 failed",
+    "with_pos_connect_0_1_9": "630 passed, 0 skipped, 0 failed (174.68s, exit code 0)"
+  },
+  "files_inside_zip": {
+    "pytest.xml": {
+      "size_bytes": 81101,
+      "sha256": "4bf49d87f4ab803c456f02d98c59c506296918c50a61353522aa488b3003ce7d",
+      "junit": {
+        "tests": 630,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 1,
+        "time_s": 137.652,
+        "timestamp": "2026-12-22T11:23:47.436710+00:00"
+      }
+    },
+    "ASUS_TEST.log": {
+      "size_bytes": 1998,
+      "sha256": "5708a361c1c78b5222fc2a7867fd3a3152d8f1a282e9ae9e60280735aa952149"
+    },
+    "pytest_FULL.xml": {
+      "size_bytes": 80745,
+      "sha256": "73473f663c90c884bdc33708f287b873d945af8930935888a81441db2a4d51d9",
+      "junit": {
+        "tests": 630,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "time_s": 174.371,
+        "timestamp": "2026-12-22T11:31:35.482471+00:00"
+      }
+    },
+    "ASUS_TEST_FULL.log": {
+      "size_bytes": 1526,
+      "sha256": "ee78b2c864e2423aa212559982daad5be382ac532e709226810f95a52004fb03"
+    }
+  },
+  "audit_status_verbatim": "adversarially tested by the author and QA-tested by other AI models; no independent professional security audit yet",
+  "canonical_url": "https://neonai.shop"
+}

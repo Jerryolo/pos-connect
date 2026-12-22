@@ -1,0 +1,18 @@
+services:
+  pos-bypass-demo:
+    build: .
+    image: pos-bypass-demo:v1.1.3-r4a
+    read_only: true
+    network_mode: none
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    volumes:
+      - ./work:/work:rw
+      # Mount your licensed Proof-of-Silence v1.1.3-r4a engine directory read-only:
+      - ${POS_ENGINE_DIR:-./pos_engine_ro}:/opt/pos_engine:ro
+    environment:
+      - PYTHONPATH=/opt/pos_engine

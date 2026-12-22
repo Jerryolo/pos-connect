@@ -1,0 +1,95 @@
+{
+  "checked_at_utc": "2026-12-22T13:45:47Z",
+  "sources": [
+    "https://mempool.space/api",
+    "https://blockstream.info/api"
+  ],
+  "method": "double-SHA256(80-byte header) reversed == block_hash; header[36:68][::-1] == merkle_root from .ots BitcoinBlockHeaderAttestation",
+  "blocks": {
+    "981173": {
+      "height": 981173,
+      "header_hex": "00004f22f04dbc85698c51d0772088ffb487c684cbdacd92002001000000000000000000860e7d5e3aba742281f4a9c0701e920194b3ca70aaa10a955ae6501d24541599f66f2a6b09170217b94deec7",
+      "header_len": 80,
+      "headers_identical_across_sources": true,
+      "block_hash_mempool": "0000000000000000000186eaf493ff498f0823ccb5359692a1a8ab6a0cf12d16",
+      "block_hash_blockstream": "0000000000000000000186eaf493ff498f0823ccb5359692a1a8ab6a0cf12d16",
+      "double_sha256_header": "0000000000000000000186eaf493ff498f0823ccb5359692a1a8ab6a0cf12d16",
+      "hash_match": true,
+      "merkle_root_from_header": "991554241d50e65a950aa1aa70cab39401921e70c0a9f4812274ba3a5e7d0e86",
+      "merkle_root_api_match": true,
+      "header_time_unix": 1797943286,
+      "header_time_gmt": "2026-12-22 12:41:26 GMT"
+    },
+    "981174": {
+      "height": 981174,
+      "header_hex": "00c0ef25162df10c6aaba8a1929635b5cc23088f49ff93f4ea860100000000000000000062bf20460ace652ee491ca658e092e6845771917be08a703a6d64fcf2196a42435702a6b091702174fee9d52",
+      "header_len": 80,
+      "headers_identical_across_sources": true,
+      "block_hash_mempool": "00000000000000000000145f7752a1b2aa1cf2dedebf86e35ba8c6c1e30c341d",
+      "block_hash_blockstream": "00000000000000000000145f7752a1b2aa1cf2dedebf86e35ba8c6c1e30c341d",
+      "double_sha256_header": "00000000000000000000145f7752a1b2aa1cf2dedebf86e35ba8c6c1e30c341d",
+      "hash_match": true,
+      "merkle_root_from_header": "24a49621cf4fd6a603a708be17197745682e098e65ca91e42e65ce0a4620bf62",
+      "merkle_root_api_match": true,
+      "header_time_unix": 1797943349,
+      "header_time_gmt": "2026-12-22 12:42:29 GMT"
+    }
+  },
+  "files": {
+    "POS_ASUS_FINAL_EVIDENCE.zip": {
+      "sha256": "97d95bde194e5913e66b660c0dc7eddb2607424b1cab39c8000966188c4841f6",
+      "ots_file_digest": "97d95bde194e5913e66b660c0dc7eddb2607424b1cab39c8000966188c4841f6",
+      "digest_match": true,
+      "ots_sha256": "5f2c68fae9a556691ebd3b43bd9c6c9ce1dd1189b54d1b7632e99e78cd909cda",
+      "bitcoin_attestations": [
+        {
+          "height": 981174,
+          "merkle_root_in_ots": "24a49621cf4fd6a603a708be17197745682e098e65ca91e42e65ce0a4620bf62",
+          "matches_header": true
+        },
+        {
+          "height": 981173,
+          "merkle_root_in_ots": "991554241d50e65a950aa1aa70cab39401921e70c0a9f4812274ba3a5e7d0e86",
+          "matches_header": true
+        }
+      ]
+    },
+    "MANIFEST_ASUS_QA_630_20261222.json": {
+      "sha256": "aac35158f4db097df297f0de899bb562def251641f28da286ae23530ebd0e777",
+      "ots_file_digest": "aac35158f4db097df297f0de899bb562def251641f28da286ae23530ebd0e777",
+      "digest_match": true,
+      "ots_sha256": "07e68372534dea2470f000ede0cceb353a8b865e8d55b469b316f65f208c9e34",
+      "bitcoin_attestations": [
+        {
+          "height": 981174,
+          "merkle_root_in_ots": "24a49621cf4fd6a603a708be17197745682e098e65ca91e42e65ce0a4620bf62",
+          "matches_header": true
+        },
+        {
+          "height": 981173,
+          "merkle_root_in_ots": "991554241d50e65a950aa1aa70cab39401921e70c0a9f4812274ba3a5e7d0e86",
+          "matches_header": true
+        }
+      ]
+    },
+    "HGI_POS_ASUS_FINAL_QA_VERIFICATION_20261222.md": {
+      "sha256": "2346cacf669cd58f5398b2acd2543adad6e2515a2cea2677e7e51c264f6be5bc",
+      "ots_file_digest": "2346cacf669cd58f5398b2acd2543adad6e2515a2cea2677e7e51c264f6be5bc",
+      "digest_match": true,
+      "ots_sha256": "1e775ed34ad0d4fe26072781f58100020ea2c53b6d5ee656524f8a00e88d6e13",
+      "bitcoin_attestations": [
+        {
+          "height": 981174,
+          "merkle_root_in_ots": "24a49621cf4fd6a603a708be17197745682e098e65ca91e42e65ce0a4620bf62",
+          "matches_header": true
+        },
+        {
+          "height": 981173,
+          "merkle_root_in_ots": "991554241d50e65a950aa1aa70cab39401921e70c0a9f4812274ba3a5e7d0e86",
+          "matches_header": true
+        }
+      ]
+    }
+  },
+  "overall_ok": true
+}

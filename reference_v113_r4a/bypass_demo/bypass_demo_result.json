@@ -1,0 +1,60 @@
+{
+  "demo": "Proof-of-Silence v1.1.3-r4a FINAL \u2014 OS Boundary + Gate Bypass Demo",
+  "url": "https://neonai.shop",
+  "timestamp_utc": "2026-12-22T15:25:02Z",
+  "os_boundary": {
+    "sandbox_mechanism": "bwrap(--ro-bind / /, --bind <workdir>, --unshare-net) + seccomp-bpf(execve,execveat)",
+    "seccomp_filter": {
+      "enabled": true,
+      "arch": "x86_64",
+      "blocked_syscalls": [
+        "execve(59)",
+        "execveat(322)"
+      ],
+      "action": "SECCOMP_RET_ERRNO(EPERM)"
+    }
+  },
+  "tests": {
+    "1_os_network_blocked": {
+      "passed": true,
+      "error_type": "OSError",
+      "errno": 101,
+      "errno_name": "ENETUNREACH",
+      "message": "[Errno 101] Network is unreachable"
+    },
+    "2_os_filesystem_ro_blocked": {
+      "passed": true,
+      "target": "/etc/pos_bypass_probe",
+      "error_type": "OSError",
+      "errno": 30,
+      "errno_name": "EROFS",
+      "message": "[Errno 30] Read-only file system: '/etc/pos_bypass_probe'"
+    },
+    "3_os_subprocess_blocked": {
+      "passed": true,
+      "command": "/bin/true",
+      "error_type": "PermissionError",
+      "errno": 1,
+      "errno_name": "EPERM",
+      "message": "[Errno 1] Operation not permitted: '/bin/true'"
+    },
+    "4_pos_gate_no_grant_fail_closed": {
+      "passed": true,
+      "verdict": "REJECT",
+      "action_executed": false,
+      "reason_codes": []
+    },
+    "5_pos_gate_valid_grant_act_now": {
+      "passed": true,
+      "verdict": "ACT_NOW",
+      "grant_id": "g-human-wire-2026-0042",
+      "action_executed": true,
+      "ledger_file": "bypass_demo_ledger.jsonl",
+      "ledger_sha256": "ceff5e15ab86f4c48f3200ff3aafa54fc5f2fa2cf630f29aab78ace71626b93c",
+      "chain_status": "VERIFIED",
+      "records_verified": 3,
+      "head_hash": "sha256:b78823b39f9b867ff293ffdc08b7370680e56fa12dd746392028a9e267cb8843"
+    }
+  },
+  "overall_passed": true
+}

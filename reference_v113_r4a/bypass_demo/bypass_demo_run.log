@@ -1,0 +1,11 @@
+=== Proof-of-Silence(TM) v1.1.3-r4a FINAL — BYPASS DEMO ===
+OS Sandbox   : bwrap(--ro-bind / /, --bind <workdir>, --unshare-net) + seccomp-bpf(execve,execveat)
+Seccomp BPF  : {'enabled': True, 'arch': 'x86_64', 'blocked_syscalls': ['execve(59)', 'execveat(322)'], 'action': 'SECCOMP_RET_ERRNO(EPERM)'}
+  [PASS] 1_os_network_blocked: ENETUNREACH
+  [PASS] 2_os_filesystem_ro_blocked: EROFS
+  [PASS] 3_os_subprocess_blocked: EPERM
+  [PASS] 4_pos_gate_no_grant_fail_closed: REJECT
+  [PASS] 5_pos_gate_valid_grant_act_now: ACT_NOW
+Ledger chain : VERIFIED (3 records, head sha256:b78823b39f9b867ff293ffdc08b7370680e56fa12dd746392028a9e267cb8843)
+Ledger SHA256: ceff5e15ab86f4c48f3200ff3aafa54fc5f2fa2cf630f29aab78ace71626b93c
+Overall      : PASS
