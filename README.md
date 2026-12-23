@@ -32,7 +32,7 @@ The plugin is the client side only. It talks to a gate over HTTP using the contr
 and is not open source.** For signed decision records you need a Proof-of-Silence gate (see
 [Get a real gate](#get-a-real-gate)). PoS Connect alone signs nothing and authorises nothing.
 
-> **Known limitations in 0.1.8** (same as 0.1.7rc3; 0.1.8 changes only the first-run experience)
+> **Known limitations in 0.1.9** (same as 0.1.7rc3 and 0.1.8; 0.1.9 adds a client-side numeric cap check and a request-echo check on `ACT_NOW`, but does not change the limits below)
 > - **The MCP proxy never creates evidence.** A real Proof-of-Silence gate needs at least one piece
 >   of evidence per action, so without `--evidence-file` MCP tool calls end in `WAIT`
 >   (`EVIDENCE_MISSING`). Evidence you supply is sent labelled `caller-supplied`.
@@ -461,7 +461,7 @@ Never point production tools at it.
 | 0.1.6 | `pos-connect/1` | 1.1.2 | frozen; superseded by 0.1.7rc1 (H01-R fixes) |
 | 0.1.5 | `pos-connect/1` | 1.1.2 | previous release (superseded by 0.1.8) |
 
-What happens on a mismatch (0.1.7rc3 and 0.1.8):
+What happens on a mismatch (0.1.7rc3 to 0.1.9):
 
 | Gate answer | Result |
 |---|---|
